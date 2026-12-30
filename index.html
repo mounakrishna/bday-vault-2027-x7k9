@@ -64,6 +64,7 @@
       border-radius: 999px;
       font-size: 0.85rem;
       font-weight: 600;
+      font-variant-numeric: tabular-nums;
     }
 
     /* Search bar */
@@ -215,8 +216,15 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 10px 14px;
+      padding: 11px 14px;
       gap: 10px;
+    }
+
+    .card-title-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
     }
 
     .card-title {
@@ -224,14 +232,29 @@
       font-weight: 600;
     }
 
+    .card-sub {
+      font-size: 0.74rem;
+      color: var(--muted);
+      font-weight: 500;
+    }
+
     .badge {
-      font-size: 0.72rem;
+      flex-shrink: 0;
+      font-size: 0.74rem;
       font-weight: 700;
-      padding: 4px 9px;
+      padding: 4px 10px;
       border-radius: 999px;
       white-space: nowrap;
       background: #eef6f0;
       color: #1f6f3f;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .badge-count {
+      font-size: 0.82rem;
+      font-weight: 800;
+      padding: 4px 11px;
+      letter-spacing: 0.01em;
     }
 
     .card.used .badge {
@@ -287,13 +310,40 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 10px;
       padding: 12px 16px;
       border-bottom: 1px solid var(--border);
     }
 
+    .modal-top-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
     .modal-top strong { font-size: 0.98rem; }
 
+    .modal-count-pill {
+      font-size: 0.75rem;
+      font-weight: 800;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: #eef6f0;
+      color: #1f6f3f;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .modal-count-pill.empty {
+      background: #f8eaea;
+      color: var(--accent);
+      padding: 3px 9px;
+      font-size: 0.75rem;
+    }
+
     .close-btn {
+      flex-shrink: 0;
       border: none;
       background: #f1ebe3;
       color: var(--ink);
@@ -326,38 +376,70 @@
     }
 
     .btn-primary { background: var(--ink); color: #fff; }
-    .btn-whatsapp { background: var(--whatsapp); color: #fff; }
+    .btn-whatsapp { background: var(--whatsapp); color: #fff; padding: 11px 14px; font-size: 0.92rem; }
 
     .btn-undo {
       background: transparent;
       color: var(--muted);
       font-size: 0.82rem;
       font-weight: 600;
-      padding: 8px;
+      padding: 6px;
       margin-bottom: 0;
     }
 
     .status-note {
-      font-size: 0.85rem;
+      font-size: 0.88rem;
       color: var(--accent);
       font-weight: 600;
       text-align: center;
       margin: 0 0 12px;
     }
 
+    .history-heading {
+      font-size: 0.76rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      margin: 14px 0 8px;
+    }
+
+    .redemption-card {
+      background: #faf7f2;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+
+    .redemption-card:last-child { margin-bottom: 0; }
+
+    .redemption-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+      font-size: 0.84rem;
+    }
+
+    .redemption-head strong { color: var(--ink); }
+    .redemption-date { color: var(--accent); font-weight: 600; }
+
     .memory-label {
       display: block;
-      font-size: 0.8rem;
+      font-size: 0.78rem;
       font-weight: 600;
       color: var(--muted);
-      margin: 12px 0 6px;
+      margin: 8px 0 5px;
     }
 
     .memory-input {
       width: 100%;
-      min-height: 68px;
+      min-height: 62px;
       border: 1px solid var(--border);
       border-radius: 10px;
+      background: var(--surface);
       padding: 9px 11px;
       font: inherit;
       font-size: 16px; /* Prevents iOS auto-zoom */
@@ -365,11 +447,11 @@
     }
 
     .saved-hint {
-      font-size: 0.75rem;
+      font-size: 0.73rem;
       color: var(--muted);
       text-align: right;
-      min-height: 16px;
-      margin-top: 4px;
+      min-height: 15px;
+      margin-top: 3px;
     }
   </style>
 </head>
@@ -414,7 +496,10 @@
   <div class="modal-backdrop" id="modal-backdrop" role="dialog" aria-modal="true">
     <div class="modal">
       <div class="modal-top">
-        <strong id="modal-title"></strong>
+        <div class="modal-top-title">
+          <strong id="modal-title"></strong>
+          <span class="modal-count-pill" id="modal-count" hidden></span>
+        </div>
         <button class="close-btn" id="close-btn" aria-label="Close">&times;</button>
       </div>
       <div id="modal-content"></div>
@@ -431,43 +516,71 @@
       whatsappNumber: "",
       storageKey: "bday-coupons-state-v1",
       coupons: [
-        { id: "c1",  title: "",                 image: "./coupons/01.png", tags: ["Dinner", "Romance", "Candle", "light"] },
-        { id: "c2",  title: "",                 image: "./coupons/02.png", tags: ["Dinner", "Romance", "Candle", "light"] },
-        { id: "c3",  title: "",                 image: "./coupons/03.png", tags: ["dress", "me", "buy"] },
-        { id: "c4",  title: "",                 image: "./coupons/04.png", tags: ["dress", "me", "buy"] },
-        { id: "c5",  title: "",                 image: "./coupons/05.png", tags: ["Lazy", "Relax", "Off", "Duty"] },
-        { id: "c6",  title: "",                 image: "./coupons/06.png", tags: ["Lazy", "Relax", "Off", "Duty"] },
-        { id: "c7",  title: "",                 image: "./coupons/07.png", tags: ["dress", "select", "wardrobe", "chief"] },
-        { id: "c8",  title: "",                 image: "./coupons/08.png", tags: ["dress", "select", "wardrobe", "chief"] },
-        { id: "c9",  title: "",                 image: "./coupons/09.png", tags: ["weekend", "trip", "getaway"] },
-        { id: "c10", title: "",                 image: "./coupons/10.png", tags: ["grow", "hair"] },
-        { id: "c11", title: "",                 image: "./coupons/11.png", tags: ["beach", "sudden"] },
-        { id: "c12", title: "",                 image: "./coupons/12.png", tags: ["beach", "sudden"] },
-        { id: "c13", title: "",                 image: "./coupons/13.png", tags: ["beach", "sudden"] },
-        { id: "c14", title: "",                 image: "./coupons/14.png", tags: ["temple", "tradition"] },
-        { id: "c15", title: "",                 image: "./coupons/15.png", tags: ["temple", "tradition"] },
-        { id: "c16", title: "",                 image: "./coupons/16.png", tags: ["temple", "tradition"] },
-        { id: "c17", title: "",                 image: "./coupons/17.png", tags: ["old", "movie", "date"] },
-        { id: "c18", title: "",                 image: "./coupons/18.png", tags: ["old", "movie", "date"] },
-        { id: "c19", title: "",                 image: "./coupons/19.png", tags: ["yes", "evening"] },
-        { id: "c20", title: "",                 image: "./coupons/20.png", tags: ["trip", "long", "drive"] },
-        { id: "c21", title: "",                 image: "./coupons/21.png", tags: ["trip", "long", "drive"] },
-        { id: "c22", title: "",                 image: "./coupons/22.png", tags: ["win", "debate", "yes"] },
-        { id: "c23", title: "",                 image: "./coupons/23.png", tags: ["win", "debate", "yes"] },
-        { id: "c24", title: "",                 image: "./coupons/24.png", tags: ["craving", "sweet", "sugar", "dessert"] },
-        { id: "c25", title: "",                 image: "./coupons/25.png", tags: ["craving", "sweet", "sugar", "dessert"] },
-        { id: "c26", title: "",                 image: "./coupons/26.png", tags: ["road", "trip"] },
-        { id: "c27", title: "",                 image: "./coupons/27.png", tags: ["massage", "relax"] },
-        { id: "c28", title: "",                 image: "./coupons/28.png", tags: ["massage", "relax"] },
-        { id: "c29", title: "",                 image: "./coupons/29.png", tags: ["wild", "card", "wish"] },
-        { id: "c30", title: "",                 image: "./coupons/30.png", tags: ["wild", "card", "wish"] }
+        // Use `qty` for multi-use coupons (shows "x2" at the bottom):
+        //{ id: "c1", title: "Romantic Dinner", image: "./coupons/01.png", qty: 2, tags: ["date", "food", "dinner"] },
+        // Repeating the same `id` also automatically combines into one card:
+        // { id: "c2", title: "Closet Takeover Pass", image: "./coupons/02.png", tags: ["dress", "outfit"] },
+        // { id: "c2", title: "Closet Takeover Pass", image: "./coupons/03.png", tags: ["style"] },
+        //{ id: "c2", title: "Closet Takeover Pass", image: "./coupons/02.png", tags: ["dress", "outfit", "clothes", "style"] },
+        //{ id: "c3", title: "I'm Off-Duty Today", image: "./coupons/03.png", tags: ["chores", "relax", "rest"] },
+        //{ id: "c4", title: "Spontaneous Sunset Drive", image: "./coupons/04.png", tags: ["date", "ecr", "beach", "drive"] }
+        // Add the rest of your coupons below
+        { id: "c1",  title: "Romantic Dinner",                 image: "./coupons/01.png", qty: 2, tags: ["Dinner", "Romance", "Candle", "light"] },
+        { id: "c2",  title: "Buy Dress for ME",                 image: "./coupons/03.png", qty: 2, tags: ["dress", "me", "buy"] },
+        { id: "c3",  title: "Lazy Day",                 image: "./coupons/05.png", qty: 2, tags: ["Lazy", "Relax", "Off", "Duty"] },
+        { id: "c4",  title: "Chief Wardrobe Officer",                 image: "./coupons/07.png", qty: 2, tags: ["dress", "select", "wardrobe", "chief"] },
+        { id: "c5",  title: "Weekend Getaway",                 image: "./coupons/09.png", qty: 1, tags: ["weekend", "trip", "getaway"] },
+        { id: "c6", title: "Grow hair",                 image: "./coupons/10.png", qty: 1, tags: ["grow", "hair"] },
+        { id: "c7", title: "Beach",                 image: "./coupons/11.png", qty: 3, tags: ["beach", "sudden"] },
+        { id: "c8", title: "Temple",                 image: "./coupons/14.png", qty: 3, tags: ["temple", "tradition"] },
+        { id: "c9", title: "Old Movie Date",                 image: "./coupons/17.png", qty: 2, tags: ["old", "movie", "date"] },
+        { id: "c10", title: "Yes Yes Yes",                 image: "./coupons/19.png", qty: 1, tags: ["yes", "evening"] },
+        { id: "c11", title: "Long Drive",                 image: "./coupons/20.png", qty: 2, tags: ["trip", "long", "drive"] },
+        { id: "c12", title: "Win Win Win",                 image: "./coupons/22.png", qty: 2, tags: ["win", "debate", "yes"] },
+        { id: "c13", title: "Craving Run",                 image: "./coupons/24.png", qty: 2, tags: ["craving", "sweet", "sugar", "dessert"] },
+        { id: "c14", title: "Road Trip",                 image: "./coupons/26.png", qty: 1, tags: ["road", "trip"] },
+        { id: "c15", title: "Massage",                 image: "./coupons/27.png", qty: 2, tags: ["massage", "relax"] },
+        { id: "c16", title: "Wild Card",                 image: "./coupons/29.png", qty: 2, tags: ["wild", "card", "wish"] },
       ]
     };
     // ==============================
 
+    function toTagArray(tags) {
+      if (Array.isArray(tags)) return tags.map((t) => String(t).trim()).filter(Boolean);
+      if (typeof tags === "string" && tags.trim()) return [tags.trim()];
+      return [];
+    }
+
+    function normalizeCoupons(rawList) {
+      const grouped = new Map();
+
+      rawList.forEach((c, index) => {
+        const rawQty = Number(c.qty);
+        const qty = Number.isFinite(rawQty) && rawQty >= 1 ? Math.floor(rawQty) : 1;
+        const id = c.id !== undefined && String(c.id).trim() ? String(c.id).trim() : `coupon-${index + 1}`;
+        const tags = toTagArray(c.tags);
+
+        if (!grouped.has(id)) {
+          grouped.set(id, {
+            id,
+            title: c.title || `Coupon ${index + 1}`,
+            image: c.image || "",
+            total: qty,
+            tags: [...new Set(tags)]
+          });
+        } else {
+          const existing = grouped.get(id);
+          existing.total += qty;
+          existing.tags = [...new Set([...existing.tags, ...tags])];
+        }
+      });
+
+      return Array.from(grouped.values());
+    }
+
+    const COUPONS = normalizeCoupons(CONFIG.coupons);
     let activeFilter = "all";
     let searchQuery = "";
-    let activeCouponId = null;
 
     function loadState() {
       try {
@@ -483,14 +596,64 @@
       } catch {}
     }
 
+    function escapeRegExp(str) {
+      return String(str).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    }
+
     function escapeHtml(str) {
       return String(str).replace(/[&<>"']/g, (ch) => ({
         "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
       }[ch]));
     }
 
-    function buildWhatsAppUrl(coupon) {
-      const msg = encodeURIComponent(`Redeeming my birthday coupon: "${coupon.title}"!`);
+    // Reads new `{ redemptions: [...] }` format and migrates legacy `id` / `id__2` entries seamlessly
+    function getRedemptions(state, id) {
+      const list = [];
+      const base = state[id];
+
+      if (base && Array.isArray(base.redemptions)) {
+        base.redemptions.forEach((item) => {
+          if (item && item.redeemedAt) {
+            list.push({ redeemedAt: String(item.redeemedAt), note: item.note ? String(item.note) : "" });
+          }
+        });
+      } else if (base && base.redeemedAt) {
+        list.push({ redeemedAt: String(base.redeemedAt), note: base.note ? String(base.note) : "" });
+      }
+
+      const legacyRegex = new RegExp(`^${escapeRegExp(id)}__(\\d+)$`);
+      const legacyKeys = Object.keys(state)
+        .filter((k) => legacyRegex.test(k))
+        .sort((a, b) => Number(a.match(legacyRegex)[1]) - Number(b.match(legacyRegex)[1]));
+
+      legacyKeys.forEach((k) => {
+        const entry = state[k];
+        if (entry && entry.redeemedAt) {
+          list.push({ redeemedAt: String(entry.redeemedAt), note: entry.note ? String(entry.note) : "" });
+        }
+      });
+
+      return list;
+    }
+
+    function setRedemptions(state, id, list) {
+      const legacyRegex = new RegExp(`^${escapeRegExp(id)}__(\\d+)$`);
+      Object.keys(state).forEach((k) => {
+        if (legacyRegex.test(k)) delete state[k];
+      });
+
+      if (list.length > 0) {
+        state[id] = { redemptions: list };
+      } else {
+        delete state[id];
+      }
+    }
+
+    function buildWhatsAppUrl(coupon, useNumber) {
+      const label = coupon.total > 1
+        ? `${coupon.title} (${useNumber} of ${coupon.total})`
+        : coupon.title;
+      const msg = encodeURIComponent(`Redeeming my birthday coupon: "${label}"!`);
       const digits = CONFIG.whatsappNumber.replace(/\D/g, "");
       return digits ? `https://wa.me/${digits}?text=${msg}` : `https://wa.me/?text=${msg}`;
     }
@@ -503,22 +666,33 @@
 
     function renderGrid() {
       const state = loadState();
-      const usedCount = CONFIG.coupons.filter((c) => state[c.id]?.redeemedAt).length;
-      const leftCount = CONFIG.coupons.length - usedCount;
-      document.getElementById("stats").textContent = `${leftCount} left · ${usedCount} used`;
+      let leftUses = 0;
+      let usedUses = 0;
+
+      COUPONS.forEach((c) => {
+        const used = getRedemptions(state, c.id).length;
+        usedUses += used;
+        leftUses += Math.max(0, c.total - used);
+      });
+
+      document.getElementById("stats").textContent = `${leftUses} left · ${usedUses} used`;
 
       const q = searchQuery.trim().toLowerCase();
-      const list = CONFIG.coupons.filter((c) => {
-        const entry = state[c.id];
-        const isUsed = Boolean(entry?.redeemedAt);
-        if (activeFilter === "available" && isUsed) return false;
-        if (activeFilter === "used" && !isUsed) return false;
+      const list = COUPONS.filter((c) => {
+        const redemptions = getRedemptions(state, c.id);
+        const used = redemptions.length;
+        const remaining = Math.max(0, c.total - used);
+
+        if (activeFilter === "available" && remaining === 0) return false;
+        if (activeFilter === "used" && used === 0) return false;
         if (!q) return true;
 
         const searchable = [
+          c.id,
           c.title,
-          Array.isArray(c.tags) ? c.tags.join(" ") : (c.tags || ""),
-          entry?.note || ""
+          c.total > 1 ? `x${remaining} x${c.total}` : "",
+          c.tags.join(" "),
+          redemptions.map((r) => r.note).join(" ")
         ].join(" ").toLowerCase();
         return searchable.includes(q);
       });
@@ -535,17 +709,37 @@
       }
 
       grid.innerHTML = list.map((c) => {
-        const entry = state[c.id];
-        const isUsed = Boolean(entry?.redeemedAt);
+        const redemptions = getRedemptions(state, c.id);
+        const used = redemptions.length;
+        const remaining = Math.max(0, c.total - used);
+        const isExhausted = remaining === 0;
+        const lastDate = used > 0 ? redemptions[used - 1].redeemedAt : "";
+
+        let badgeHtml;
+        if (isExhausted) {
+          badgeHtml = `<span class="badge">Used</span>`;
+        } else if (c.total > 1) {
+          badgeHtml = `<span class="badge badge-count">x${remaining}</span>`;
+        } else {
+          badgeHtml = `<span class="badge">Available</span>`;
+        }
+
+        const subText = c.total > 1 && used > 0
+          ? `<span class="card-sub">${used} of ${c.total} used</span>`
+          : "";
+
         return `
-          <div class="card ${isUsed ? "used" : ""}" data-id="${escapeHtml(c.id)}">
+          <div class="card ${isExhausted ? "used" : ""}" data-id="${escapeHtml(c.id)}">
             <div class="card-img-wrap">
               <img src="${escapeHtml(c.image)}" alt="${escapeHtml(c.title)}" loading="lazy">
-              ${isUsed ? `<div class="stamp">REDEEMED<small>${escapeHtml(entry.redeemedAt)}</small></div>` : ""}
+              ${isExhausted ? `<div class="stamp">REDEEMED<small>${escapeHtml(lastDate)}</small></div>` : ""}
             </div>
             <div class="card-meta">
-              <span class="card-title">${escapeHtml(c.title)}</span>
-              <span class="badge">${isUsed ? "Used" : "Available"}</span>
+              <div class="card-title-wrap">
+                <span class="card-title">${escapeHtml(c.title)}</span>
+                ${subText}
+              </div>
+              ${badgeHtml}
             </div>
           </div>
         `;
@@ -556,77 +750,130 @@
       });
     }
 
-    function renderModal(coupon) {
+    function renderModal(coupon, highlightIdx = -1) {
       const state = loadState();
-      const entry = state[coupon.id];
-      const isUsed = Boolean(entry?.redeemedAt);
+      const redemptions = getRedemptions(state, coupon.id);
+      const used = redemptions.length;
+      const remaining = Math.max(0, coupon.total - used);
+      const isExhausted = remaining === 0;
+      const lastDate = used > 0 ? redemptions[used - 1].redeemedAt : "";
+
       document.getElementById("modal-title").textContent = coupon.title;
+      const countPill = document.getElementById("modal-count");
+      if (coupon.total > 1) {
+        countPill.hidden = false;
+        countPill.textContent = isExhausted ? "0 left" : `x${remaining}`;
+        countPill.classList.toggle("empty", isExhausted);
+      } else {
+        countPill.hidden = true;
+      }
+
+      const historyHtml = redemptions.map((r, idx) => `
+        <div class="redemption-card" data-redemption-idx="${idx}">
+          <div class="redemption-head">
+            <strong>${coupon.total > 1 ? `Use ${idx + 1} of ${coupon.total}` : "Redeemed"}</strong>
+            <span class="redemption-date">${escapeHtml(r.redeemedAt)}</span>
+          </div>
+          <a class="btn btn-whatsapp" href="${buildWhatsAppUrl(coupon, idx + 1)}" target="_blank" rel="noopener">
+            Send on WhatsApp
+          </a>
+          <label class="memory-label" for="memory-input-${idx}">Memory note (optional)</label>
+          <textarea class="memory-input" id="memory-input-${idx}" data-index="${idx}" placeholder="e.g., Sunset drive + filter coffee!">${escapeHtml(r.note || "")}</textarea>
+          <div class="saved-hint" data-index="${idx}"></div>
+          <button class="btn btn-undo" data-index="${idx}" type="button">
+            ${coupon.total > 1 ? `Undo use #${idx + 1}` : "Mark as unused (undo)"}
+          </button>
+        </div>
+      `).join("");
 
       const content = document.getElementById("modal-content");
       content.innerHTML = `
-        <div class="modal-img-wrap ${isUsed ? "used" : ""}">
+        <div class="modal-img-wrap ${isExhausted ? "used" : ""}">
           <img src="${escapeHtml(coupon.image)}" alt="${escapeHtml(coupon.title)}">
-          ${isUsed ? `<div class="stamp">REDEEMED<small>${escapeHtml(entry.redeemedAt)}</small></div>` : ""}
+          ${isExhausted ? `<div class="stamp">REDEEMED<small>${escapeHtml(lastDate)}</small></div>` : ""}
         </div>
         <div class="modal-body">
-          ${isUsed ? `
-            <p class="status-note">Redeemed on ${escapeHtml(entry.redeemedAt)}</p>
-            <a class="btn btn-whatsapp" href="${buildWhatsAppUrl(coupon)}" target="_blank" rel="noopener">
-              Send on WhatsApp
-            </a>
-            <label class="memory-label" for="memory-input">Memory note (optional)</label>
-            <textarea class="memory-input" id="memory-input" placeholder="e.g., Sunset drive + filter coffee!">${escapeHtml(entry.note || "")}</textarea>
-            <div class="saved-hint" id="saved-hint"></div>
-            <button class="btn btn-undo" id="undo-btn" type="button">Mark as unused (undo)</button>
+          ${remaining > 0 ? `
+            <button class="btn btn-primary" id="redeem-btn" type="button">
+              ${coupon.total > 1 ? `Redeem 1 Pass (${remaining} of ${coupon.total} left)` : "Redeem This Pass"}
+            </button>
           ` : `
-            <button class="btn btn-primary" id="redeem-btn" type="button">Redeem This Pass</button>
+            <p class="status-note">
+              ${coupon.total > 1 ? `All ${coupon.total} passes redeemed` : `Redeemed on ${escapeHtml(lastDate)}`}
+            </p>
           `}
+          ${used > 0 ? `
+            ${coupon.total > 1 ? `<div class="history-heading">Redemption history (${used} of ${coupon.total})</div>` : ""}
+            ${historyHtml}
+          ` : ""}
         </div>
       `;
 
-      if (isUsed) {
-        document.getElementById("memory-input").addEventListener("input", (e) => {
+      const redeemBtn = document.getElementById("redeem-btn");
+      if (redeemBtn) {
+        redeemBtn.addEventListener("click", () => {
           const latest = loadState();
-          if (latest[coupon.id]) {
-            latest[coupon.id].note = e.target.value;
+          const list = getRedemptions(latest, coupon.id);
+          if (list.length >= coupon.total) return;
+          list.push({ redeemedAt: formatToday(), note: "" });
+          setRedemptions(latest, coupon.id, list);
+          saveState(latest);
+          renderGrid();
+          renderModal(coupon, list.length - 1);
+        });
+      }
+
+      content.querySelectorAll(".memory-input").forEach((ta) => {
+        ta.addEventListener("input", (e) => {
+          const idx = Number(e.target.dataset.index);
+          const latest = loadState();
+          const list = getRedemptions(latest, coupon.id);
+          if (list[idx]) {
+            list[idx].note = e.target.value;
+            setRedemptions(latest, coupon.id, list);
             saveState(latest);
-            document.getElementById("saved-hint").textContent = "Saved";
+            const hint = content.querySelector(`.saved-hint[data-index="${idx}"]`);
+            if (hint) hint.textContent = "Saved";
           }
         });
+      });
 
-        document.getElementById("undo-btn").addEventListener("click", () => {
-          if (confirm("Move this coupon back to Available?")) {
+      content.querySelectorAll(".btn-undo").forEach((btn) => {
+        btn.addEventListener("click", (e) => {
+          const idx = Number(e.currentTarget.dataset.index);
+          const promptText = coupon.total > 1
+            ? `Undo redemption #${idx + 1} and add 1 use back?`
+            : "Move this coupon back to Available?";
+          if (confirm(promptText)) {
             const latest = loadState();
-            delete latest[coupon.id];
+            const list = getRedemptions(latest, coupon.id);
+            list.splice(idx, 1);
+            setRedemptions(latest, coupon.id, list);
             saveState(latest);
             renderGrid();
             renderModal(coupon);
           }
         });
-      } else {
-        document.getElementById("redeem-btn").addEventListener("click", () => {
-          const latest = loadState();
-          latest[coupon.id] = { redeemedAt: formatToday(), note: "" };
-          saveState(latest);
-          renderGrid();
-          renderModal(coupon);
-        });
+      });
+
+      if (highlightIdx >= 0) {
+        const target = content.querySelector(`.redemption-card[data-redemption-idx="${highlightIdx}"]`);
+        if (target) target.scrollIntoView({ behavior: "smooth", block: "nearest" });
       }
     }
 
     function openModal(id) {
-      const coupon = CONFIG.coupons.find((c) => c.id === id);
+      const coupon = COUPONS.find((c) => c.id === id);
       if (!coupon) return;
-      activeCouponId = id;
       renderModal(coupon);
       document.getElementById("modal-backdrop").classList.add("open");
       document.body.style.overflow = "hidden";
     }
 
     function closeModal() {
-      activeCouponId = null;
       document.getElementById("modal-backdrop").classList.remove("open");
       document.body.style.overflow = "";
+      renderGrid();
     }
 
     document.getElementById("app-title").textContent = CONFIG.title;
