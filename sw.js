@@ -1,4 +1,4 @@
-const CACHE_NAME = 'bday-coupons-v1';
+const CACHE_NAME = 'bday-coupons-v2';
 const CORE_ASSETS = ['./', './index.html', './manifest.json', './icon.png'];
 
 self.addEventListener('install', (event) => {
